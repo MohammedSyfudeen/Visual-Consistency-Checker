@@ -1,0 +1,42 @@
+{
+  "image_path": "realistic_test_image.jpg",
+  "timestamp": "2025-10-27T12:04:57.110214",
+  "total_detections": 2,
+  "class_summary": {
+    "frisbee": 2
+  },
+  "detailed_detections": [
+    {
+      "id": 1,
+      "class": "frisbee",
+      "confidence": 0.8059396743774414,
+      "bbox": [
+        519,
+        259,
+        682,
+        341
+      ],
+      "dimensions": [
+        162,
+        81
+      ],
+      "area": 13322
+    },
+    {
+      "id": 2,
+      "class": "frisbee",
+      "confidence": 0.5454849600791931,
+      "bbox": [
+        339,
+        139,
+        461,
+        261
+      ],
+      "dimensions": [
+        121,
+        122
+      ],
+      "area": 14828
+    }
+  ]
+}

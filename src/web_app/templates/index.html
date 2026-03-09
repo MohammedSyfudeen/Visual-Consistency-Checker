@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-Image Relevance Checker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Text-Image Relevance Checker</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="showExamples()">
+                        <i class="fas fa-lightbulb"></i> Examples
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="fas fa-refresh"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                
+                <!-- Introduction Banner -->
+                <div class="intro-banner">
+                    <div class="intro-content">
+                        <h1><i class="fas fa-search"></i> Advanced Text-Image Analysis</h1>
+                        <p>Upload an image and describe what you see. Our AI will analyze if your description matches the actual image content, including gender, actions, objects, and context.</p>
+                        
+                        <div class="example-scenarios">
+                            <div class="scenario">
+                                <div class="scenario-icon">✅</div>
+                                <div class="scenario-text">
+                                    <strong>Relevant:</strong> "Girl eating apple" + image of girl eating apple
+                                </div>
+                            </div>
+                            <div class="scenario">
+                                <div class="scenario-icon">❌</div>
+                                <div class="scenario-text">
+                                    <strong>Not Relevant:</strong> "Boy eating apple" + image of girl eating apple
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analysis Form -->
+                <div class="analysis-section">
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="card-title">
+                                <h2>Analyze Text-Image Relevance</h2>
+                                <p>Describe the image and let AI check if it matches</p>
+                            </div>
+                        </div>
+                        
+                        <form id="analysisForm" class="analysis-form">
+                            <!-- Text Input -->
+                            <div class="text-input-section">
+                                <label for="textInput" class="input-label">
+                                    <i class="fas fa-comment-alt"></i>
+                                    Describe what you see in the image
+                                </label>
+                                <textarea 
+                                    id="textInput" 
+                                    name="text" 
+                                    placeholder="e.g., 'A young woman eating a red apple in the kitchen'"
+                                    maxlength="500"
+                                    required
+                                ></textarea>
+                                <div class="char-counter">
+                                    <span id="charCount">0</span>/500
+                                </div>
+                            </div>
+
+                            <!-- Image Upload -->
+                            <div class="image-upload-section">
+                                <label class="input-label">
+                                    <i class="fas fa-image"></i>
+                                    Upload your image
+                                </label>
+                                <div class="upload-area" id="uploadArea">
+                                    <input type="file" id="imageInput" name="image" accept="image/*" required>
+                                    <div class="upload-content">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <h3>Click to upload or drag & drop</h3>
+                                        <p>PNG, JPG, JPEG, GIF, WebP up to 16MB</p>
+                                    </div>
+                                </div>
+                                <div class="image-preview" id="imagePreview" style="display: none;">
+                                    <img id="previewImg" src="" alt="Preview">
+                                    <button type="button" class="remove-image" onclick="removeImage()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-large" id="analyzeBtn" disabled>
+                                    <i class="fas fa-brain"></i>
+                                    <span>Analyze Relevance</span>
+                                    <div class="btn-loading" style="display: none;">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="result-meta">
+                                <h3>Analysis Results</h3>
+                                <span class="timestamp" id="resultTimestamp"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-content">
+                            <!-- Overall Score -->
+                            <div class="relevance-score" id="relevanceScore">
+                                <div class="score-circle">
+                                    <div class="score-progress">
+                                        <div class="score-value" id="scoreValue">-</div>
+                                        <div class="score-label">Relevance</div>
+                                    </div>
+                                </div>
+                                <div class="score-details">
+                                    <div class="score-level" id="scoreLevel">-</div>
+                                    <div class="score-explanation" id="scoreExplanation">-</div>
+                                </div>
+                            </div>
+
+                            <!-- Analysis Breakdown -->
+                            <div class="analysis-breakdown">
+                                <h4><i class="fas fa-chart-pie"></i> Detailed Analysis</h4>
+                                
+                                <div class="analysis-grid">
+                                    <div class="analysis-item">
+                                        <div class="item-header">
+                                            <i class="fas fa-image"></i>
+                                            <h5>AI Generated Caption</h5>
+                                        </div>
+                                        <div class="item-content" id="aiCaption">-</div>
+                                    </div>
+                                    
+                                    <div class="analysis-item">
+                                        <div class="item-header">
+                                            <i class="fas fa-user-friends"></i>
+                                            <h5>People Analysis</h5>
+                                        </div>
+                                        <div class="item-content" id="peopleAnalysis">-</div>
+                                    </div>
+                                    
+                                    <div class="analysis-item">
+                                        <div class="item-header">
+                                            <i class="fas fa-running"></i>
+                                            <h5>Actions Detected</h5>
+                                        </div>
+                                        <div class="item-content" id="actionsAnalysis">-</div>
+                                    </div>
+                                    
+                                    <div class="analysis-item">
+                                        <div class="item-header">
+                                            <i class="fas fa-cube"></i>
+                                            <h5>Objects Found</h5>
+                                        </div>
+                                        <div class="item-content" id="objectsAnalysis">-</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Contradictions -->
+                                <div class="contradictions-section" id="contradictionsSection" style="display: none;">
+                                    <h4><i class="fas fa-exclamation-triangle"></i> Contradictions Found</h4>
+                                    <div class="contradictions-list" id="contradictionsList">
+                                        <!-- Will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Semantic Similarity -->
+                                <div class="similarity-section">
+                                    <h4><i class="fas fa-project-diagram"></i> Semantic Similarity</h4>
+                                    <div class="similarity-bar">
+                                        <div class="similarity-progress" id="similarityProgress">
+                                            <div class="similarity-fill" id="similarityFill"></div>
+                                        </div>
+                                        <span class="similarity-score" id="similarityScore">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Explanation -->
+                            <div class="explanation-section">
+                                <h4><i class="fas fa-lightbulb"></i> Detailed Explanation</h4>
+                                <div class="explanation-text" id="explanationText">-</div>
+                            </div>
+                        </div>
+
+                        <div class="result-actions">
+                            <button class="btn btn-secondary" onclick="tryAnother()">
+                                <i class="fas fa-redo"></i> Try Another
+                            </button>
+                            <button class="btn btn-outline" onclick="shareResult()">
+                                <i class="fas fa-share"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-section" id="loadingSection" style="display: none;">
+                    <div class="loading-card">
+                        <div class="loading-animation">
+                            <div class="loading-brain">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="loading-text">
+                                <h3>Analyzing Your Image...</h3>
+                                <p id="loadingStatus">Initializing AI models...</p>
+                                <div class="loading-steps">
+                                    <div class="step" id="step1">🎨 Generating image caption</div>
+                                    <div class="step" id="step2">🧠 Analyzing semantic similarity</div>
+                                    <div class="step" id="step3">🔍 Checking for contradictions</div>
+                                    <div class="step" id="step4">📊 Calculating relevance score</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <div class="error-card">
+                        <div class="error-content">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Analysis Failed</h3>
+                            <p id="errorMessage">-</p>
+                            <div class="error-actions">
+                                <button class="btn btn-primary" onclick="tryAgain()">
+                                    <i class="fas fa-redo"></i> Try Again
+                                </button>
+                                <button class="btn btn-secondary" onclick="reportError()">
+                                    <i class="fas fa-bug"></i> Report Issue
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2025 Text-Image Relevance Checker. Powered by BLIP AI & Semantic Analysis.</p>
+                <div class="footer-links">
+                    <a href="#" onclick="showAbout()"><i class="fas fa-info-circle"></i> About</a>
+                    <a href="#" onclick="showExamples()"><i class="fas fa-question-circle"></i> Examples</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Examples Modal -->
+    <div class="modal" id="examplesModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-lightbulb"></i> Example Scenarios</h3>
+                <button class="modal-close" onclick="hideExamples()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="example-grid">
+                    <div class="example-item relevant">
+                        <div class="example-icon">✅</div>
+                        <div class="example-content">
+                            <h4>Highly Relevant</h4>
+                            <p><strong>Text:</strong> "A young woman eating a red apple"</p>
+                            <p><strong>Image:</strong> Shows a young woman eating a red apple</p>
+                            <p><strong>Result:</strong> Perfect match - gender, action, and object all correct</p>
+                        </div>
+                    </div>
+                    
+                    <div class="example-item not-relevant">
+                        <div class="example-icon">❌</div>
+                        <div class="example-content">
+                            <h4>Not Relevant</h4>
+                            <p><strong>Text:</strong> "A boy is eating an apple"</p>
+                            <p><strong>Image:</strong> Shows a girl eating an apple</p>
+                            <p><strong>Result:</strong> Gender contradiction detected</p>
+                        </div>
+                    </div>
+                    
+                    <div class="example-item partially-relevant">
+                        <div class="example-icon">⚠️</div>
+                        <div class="example-content">
+                            <h4>Partially Relevant</h4>
+                            <p><strong>Text:</strong> "A girl is drinking water"</p>
+                            <p><strong>Image:</strong> Shows a girl eating an apple</p>
+                            <p><strong>Result:</strong> Gender matches but action is wrong</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

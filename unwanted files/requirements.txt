@@ -1,0 +1,15 @@
+flask
+pillow
+pandas
+torch
+torchvision
+torchaudio
+transformers
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+ultralytics
+opencv-python
+werkzeug

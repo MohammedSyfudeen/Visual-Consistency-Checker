@@ -1,0 +1,140 @@
+[
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A child playing with a red ball in a park",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A young person playing outdoors",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A kid with a ball in a park setting",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "Child playing with a toy in an outdoor area",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A golden retriever running on the beach",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A dog playing on the sand",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A pet animal at the beach",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A canine running near water",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_city_night.jpg",
+    "caption": "A busy city street at night with neon lights",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_city_night.jpg",
+    "caption": "Urban nighttime scene with buildings",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_city_night.jpg",
+    "caption": "City lights illuminating the street",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_city_night.jpg",
+    "caption": "Metropolitan area at night",
+    "consistent": 1.0,
+    "explanation": "Good match - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A dog running on the beach",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A busy city street at night",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A cat sleeping indoors",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "An adult man in business attire",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A child playing with a red ball in a park",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A city street with neon lights",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A person sitting at a desk",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "A car parked in a garage",
+    "consistent": 0.0,
+    "explanation": "Mismatch - automated generation"
+  },
+  {
+    "image": "sample_child_park.jpg",
+    "caption": "A person playing",
+    "consistent": 0.7,
+    "explanation": "Partial match - person is correct but vague"
+  },
+  {
+    "image": "sample_dog_beach.jpg",
+    "caption": "An animal outdoors",
+    "consistent": 0.8,
+    "explanation": "Good match but very generic"
+  },
+  {
+    "image": "sample_city_night.jpg",
+    "caption": "Buildings and lights",
+    "consistent": 0.6,
+    "explanation": "Partial match - missing context"
+  }
+]

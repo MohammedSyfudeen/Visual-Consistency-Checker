@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Consistency Checker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-eye"></i>
+                    <span>Visual Consistency Checker</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="fas fa-refresh"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                
+                <!-- Compose Section -->
+                <div class="compose-section">
+                    <div class="compose-card">
+                        <div class="compose-header">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h2>Check Visual Consistency</h2>
+                        </div>
+                        
+                        <form id="analyzeForm" class="compose-form">
+                            <!-- Text Input -->
+                            <div class="text-input-section">
+                                <textarea 
+                                    id="textInput" 
+                                    name="text" 
+                                    placeholder="Describe what you see in the image... (e.g., 'A person walking with a dog')"
+                                    maxlength="280"
+                                    required
+                                ></textarea>
+                                <div class="char-counter">
+                                    <span id="charCount">0</span>/280
+                                </div>
+                            </div>
+
+                            <!-- Image Upload -->
+                            <div class="image-upload-section">
+                                <div class="upload-area" id="uploadArea">
+                                    <input type="file" id="imageInput" name="image" accept="image/*" required>
+                                    <div class="upload-content">
+                                        <i class="fas fa-image"></i>
+                                        <p>Click to upload an image or drag & drop</p>
+                                        <small>PNG, JPG, JPEG up to 16MB</small>
+                                    </div>
+                                </div>
+                                <div class="image-preview" id="imagePreview" style="display: none;">
+                                    <img id="previewImg" src="" alt="Preview">
+                                    <button type="button" class="remove-image" onclick="removeImage()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Confidence Threshold -->
+                            <div class="confidence-section">
+                                <label for="confidenceSlider" class="confidence-label">
+                                    <i class="fas fa-sliders-h"></i>
+                                    Detection Confidence: <span id="confidenceValue">30%</span>
+                                </label>
+                                <input type="range" id="confidenceSlider" name="confidence" 
+                                       min="0.1" max="1.0" step="0.05" value="0.3" 
+                                       class="confidence-slider">
+                                <div class="confidence-help">
+                                    <small>Lower values detect more objects, higher values are more selective</small>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="analyzeBtn" disabled>
+                                    <i class="fas fa-search"></i>
+                                    Analyze Consistency
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="result-meta">
+                                <h3>Analysis Result</h3>
+                                <span class="timestamp" id="resultTimestamp"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="result-content">
+                            <!-- Consistency Score -->
+                            <div class="consistency-score" id="consistencyScore">
+                                <div class="score-circle">
+                                    <div class="score-value" id="scoreValue">-</div>
+                                    <div class="score-label">Match Score</div>
+                                </div>
+                                <div class="score-details">
+                                    <div class="score-level" id="scoreLevel">-</div>
+                                    <div class="score-description" id="scoreDescription">-</div>
+                                </div>
+                            </div>
+
+                            <!-- Detection Results -->
+                            <div class="detection-results">
+                                <h4><i class="fas fa-eye"></i> What YOLO Detected</h4>
+                                <div class="detected-objects" id="detectedObjects">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <!-- Analysis Details -->
+                            <div class="analysis-details">
+                                <h4><i class="fas fa-chart-line"></i> Detailed Analysis</h4>
+                                <div class="analysis-grid">
+                                    <div class="analysis-item correct-matches">
+                                        <h5><i class="fas fa-check-circle"></i> Correct Matches</h5>
+                                        <div id="correctMatches">-</div>
+                                    </div>
+                                    <div class="analysis-item missed-items">
+                                        <h5><i class="fas fa-exclamation-circle"></i> You Mentioned But Not Found</h5>
+                                        <div id="missedItems">-</div>
+                                    </div>
+                                    <div class="analysis-item extra-items">
+                                        <h5><i class="fas fa-plus-circle"></i> Found But Not Mentioned</h5>
+                                        <div id="extraItems">-</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Summary -->
+                            <div class="analysis-summary">
+                                <h4><i class="fas fa-lightbulb"></i> Summary</h4>
+                                <div class="summary-text" id="summaryText">-</div>
+                            </div>
+                        </div>
+
+                        <div class="result-actions">
+                            <button class="btn btn-secondary" onclick="tryAnother()">
+                                <i class="fas fa-redo"></i> Try Another
+                            </button>
+                            <button class="btn btn-outline" onclick="shareResult()">
+                                <i class="fas fa-share"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-section" id="loadingSection" style="display: none;">
+                    <div class="loading-card">
+                        <div class="loading-animation">
+                            <div class="loading-spinner"></div>
+                            <div class="loading-text">
+                                <h3>Analyzing Your Image...</h3>
+                                <p>Running YOLO detection and comparing with your description</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <div class="error-card">
+                        <div class="error-content">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Oops! Something went wrong</h3>
+                            <p id="errorMessage">-</p>
+                            <button class="btn btn-primary" onclick="tryAgain()">
+                                <i class="fas fa-redo"></i> Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2025 Visual Consistency Checker. Powered by YOLOv11.</p>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-info-circle"></i> About</a>
+                    <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
